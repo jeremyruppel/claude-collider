@@ -78,6 +78,23 @@ Minimal harmony — two-chord loops with 7ths:
 \scale, Scale.dorian, \octave, 4, \dur, 4
 ```
 
+### French house / filter disco (120–126 BPM)
+Chopped disco chord stabs, not sustained pads. The sound comes from the chain, not the chords:
+
+- **Chords:** ninth chords a whole step apart with lots of shared tones — e.g. Am9 → Gmaj9 (i9 → ♭VII maj9 in dorian). For a moodier B section swap the first chord for the v9 (Em9 → Gmaj9).
+- **Stab rhythm:** six syncopated hits per bar, one chord per bar: `\dur, Pseq([0.75, 0.75, 0.5, 0.75, 0.5, 0.75], inf)`, `\legato, 0.4`.
+- **Voice:** `cc_keys` with high `\brightness` and `\drive` reads as a sampled disco keyboard.
+- **Chain:** stabs → `phaser` (slow, mix ~0.35) → `lpf` → sidechain with the kick as trigger (fast attack, ~180ms release, high ratio). Route the bass to the same sidechain so everything pumps together.
+- **Filter sweeps are the arrangement:** start sections with the LPF near 400 Hz and open it to ~6 kHz over 8 bars; close it for breakdowns and outros.
+
+```supercollider
+// Am9 -> Gmaj9, A dorian, voiced close
+\scale, Scale.dorian, \root, 9, \octave, 4,
+\degree, Pdup(6, Pseq([[0, 2, 4, 6, 8], [-1, 1, 3, 5, 7]], inf))
+```
+
+Drums are the standard house kit (see `rhythm.md`), with open hats on the offbeats and a 16th shaker. The bass bounces in octaves on the chord roots.
+
 ### R&B / Neo-soul
 Rich chromatic movement — ii9-V13-Imaj9:
 ```supercollider

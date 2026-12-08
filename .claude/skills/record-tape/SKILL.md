@@ -112,6 +112,17 @@ Pdef(\<name>, Pbind(
 - Prefer `\degree` + `\scale` + `\root` + `\octave` for tonal parts (more readable than raw midinote)
 - Group: drums first, then bass, then melodic/harmonic, then effects, then sidechain
 
+## Sessions that already have an arrangement
+
+If the session built a CCArrangement, record it instead of leaving it to `/arrange-tape`:
+
+- Put it last, as `// N. Arrangement - play with ~arrangement.play` then `~arrangement = CCArrangement([...]);` — never call `.play`
+- Define every helper its actions use (`~useProg`, sweep functions, `CCFade` instances, progression data) in a numbered block *before* the arrangement, so the tape runs top to bottom
+- Set any starting state the arrangement assumes (first chord progression, initial filter cutoff) right after defining the helpers
+- Describe the sections in the header under `## Arrangement` (name, bars, what changes)
+
+See `tapes/chopped-break.scd` and `tapes/filter-disco.scd` for examples.
+
 ## What NOT to record
 
 These are **playback-time decisions**, not part of the tape:
@@ -120,7 +131,7 @@ These are **playback-time decisions**, not part of the tape:
 - **MIDI routing** — which devices, channels, CC mappings
 - **Audio device / hardware output routing** — system-specific
 - **Server boot configuration** — device, num outputs, etc.
-- **Arrangement / ordering** — how to introduce elements over time (use `/arrange-tape` for that)
+- **Arrangement / ordering** — unless the session already built one (see above), leave it to `/arrange-tape`
 
 ## Fixing existing tapes
 

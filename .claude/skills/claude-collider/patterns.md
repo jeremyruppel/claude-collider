@@ -11,11 +11,25 @@ Declarative section sequencer. Diffs elements between sections — starts new on
 | `*new` | `sections, beatsPerBar=4` | Create from section array |
 | `play` | | Start from beginning (stops any current arrangement) |
 | `stop` | | Stop all elements |
-| `goto` | `name` | Jump to named section |
+| `goto` | `name` | Jump to named section (takes effect at the next bar line) |
 | `status` | | Current section name and bar position |
 | `sectionBar` | | Current bar within section |
 
 Sections are `[name, bars, elements, action]` arrays. `action` is an optional function that runs on every beat of the section as `{ |beat, arrangement| }`, with `beat` counting from 0. Use `if(beat == 0)` for things that should happen once when the section starts. Put a `CCFade` in the action slot (`CCFade.in`, `CCFade.out`, `CCFade(1, 0.5)`) to fade the master volume across the section.
+
+A `CCFade` is itself a `{ |beat, arrangement| }` callable, so to fade *and* do other per-beat work in the same section, call it from your own action:
+
+```supercollider
+~fadeOut = CCFade.out;
+[\outro, 4, [\pad], { |beat, arr|
+  ~cc.fx.set(\fx_lpf, \cutoff, 1200 * ((400 / 1200) ** (beat / 16)));  // filter closes
+  ~fadeOut.value(beat, arr)                                            // volume fades
+}]
+```
+
+Fades are relative to the master volume when `play` started, and `stop`, `goto` and finishing the last section all restore it — a fade-out never leaves the next play silent. The arrangement **stops after its last section**; it does not loop.
+
+Pattern swaps that should land on a section's first beat (e.g. `Pdefn` changes with `quant = 4`) are best triggered on the **last beat of the previous section** (`if(beat == bars * 4 - 1)`), since quantized changes wait for the next bar line.
 
 ```supercollider
 // Define patterns first, then arrange them
